@@ -91,6 +91,8 @@ int main()
         reader.join();
 #else
         auto& state = processor.instanceState();
+        check(!state.showWriteHead, "New instances should hide the write head");
+        state.showWriteHead = true;
         for (const int malformed : {-1, 8, 999999})
         {
             juce::XmlElement xml("VisonaPlugin");
@@ -101,6 +103,7 @@ int main()
             check(state.waveformColour < visona::palette::waveformColours.size(),
                   "Unbounded colour");
             check(state.window < visona::sweepWindowBars.size(), "Unbounded window");
+            check(!state.showWriteHead, "Legacy state should hide the write head");
             visona::ScopeEditor editor(processor);
             check(!editor.keyPressed(juce::KeyPress('d', juce::ModifierKeys::commandModifier, 'd')),
                   "Plugin consumed the host's Cmd+D shortcut");
@@ -110,11 +113,14 @@ int main()
         }
         state.waveformColour = 3;
         state.window = 1;
+        state.showWriteHead = true;
         juce::XmlElement saved("VisonaPlugin");
         state.writeTo(saved);
         check(saved.getIntAttribute("version") == 1, "Missing state version");
+        state.showWriteHead = false;
         state.readFrom(saved, processor.globalDefaults());
         check(state.waveformColour == 3 && state.window == 1, "Valid state did not round trip");
+        check(state.showWriteHead, "Write head visibility did not round trip");
 #endif
         std::cout << "Plugin checks passed\n";
     }

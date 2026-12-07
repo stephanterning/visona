@@ -233,6 +233,7 @@ A lightweight log of decisions and open questions. The architecture is described
 - **D-067 — Frames missing from the stream leave their bins empty in the current pass.** `Active`
   When the ring drops a block (D-062), `sampleIndex` jumps, and the sweep empties every bin the missing frames would have filled. The gap shows as a gap in the waveform, instead of the previous pass's data drawn as if it were new, or a flat line that looks like silence. A jump of a whole window or more empties every bin.
 - **D-068 — The write head is a 1.5-pixel accent-green line followed by a 6-pixel erase gap, and the previous pass is not dimmed.** `Active`
+  - **Show write head** controls the line, erase gap and zoom strip marker. It is off by default.
   - Sizes are logical pixels. The accent is `#3fe08a`, which is outside the band palette and the status colours.
   - The erase gap is the "small erase gap ahead of the head" that the architecture proposed to try.
   - The plan dimmed the previous pass to 50–60 %. In the hardware check of [PR #7](https://github.com/stephanterning/visona/pull/7), the maintainer found the green line enough to read the sweep, so both passes are drawn at full brightness.

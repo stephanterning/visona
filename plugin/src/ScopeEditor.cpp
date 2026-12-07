@@ -62,6 +62,7 @@ ScopeEditor::ScopeEditor(PluginProcessor& processor)
     appearancePanel_.addAndMakeVisible(appearanceClose_);
     appearancePanel_.addAndMakeVisible(colourLabel_);
     appearancePanel_.addAndMakeVisible(colourSwatches_);
+    appearancePanel_.addAndMakeVisible(writeHeadButton_);
 
     appearanceTitle_.setText("Appearance", juce::dontSendNotification);
     appearanceTitle_.setFont(juce::Font(juce::FontOptions(18.0f, juce::Font::bold)));
@@ -120,7 +121,7 @@ ScopeEditor::ScopeEditor(PluginProcessor& processor)
     scope_.onFrame = [this]
     {
         if (zoomOverview_.isVisible())
-            zoomOverview_.setHead(scope_.headPosition());
+            zoomOverview_.setHead(scope_.visibleHeadPosition());
         followAutoGain();
     };
     zoomOverview_.onReset = [this] { scope_.resetZoom(); };
@@ -128,6 +129,15 @@ ScopeEditor::ScopeEditor(PluginProcessor& processor)
 
     appearanceClose_.onClick = [this] { showAppearance(false); };
     colourSwatches_.onColourChange = [this](std::size_t index) { setWaveformColour(index); };
+    writeHeadButton_.setToggleState(state_.showWriteHead, juce::dontSendNotification);
+    scope_.setWriteHeadVisible(state_.showWriteHead);
+    writeHeadButton_.onClick = [this]
+    {
+        state_.showWriteHead = writeHeadButton_.getToggleState();
+        scope_.setWriteHeadVisible(state_.showWriteHead);
+        zoomOverview_.setHead(scope_.visibleHeadPosition());
+        notifyStateChange();
+    };
 
     auto& autoGain = processor_.autoGain();
     if (state_.autoGain && !processor_.autoGainStarted)
@@ -194,7 +204,7 @@ void ScopeEditor::resized()
     banner_.setBounds(bannerBounds);
     diagnostics_.setBounds(scope_.getBounds().reduced(margin));
 
-    const auto panelHeight = 160;
+    const auto panelHeight = 184;
     appearancePanel_.setBounds(getWidth() - panelWidth - margin, margin + statusHeight, panelWidth,
                                panelHeight);
     auto panelArea = appearancePanel_.getLocalBounds().reduced(margin);
@@ -202,6 +212,7 @@ void ScopeEditor::resized()
     appearanceClose_.setBounds(panelArea.removeFromTop(28).removeFromRight(72));
     colourLabel_.setBounds(panelArea.removeFromTop(24));
     colourSwatches_.setBounds(panelArea.removeFromTop(48));
+    writeHeadButton_.setBounds(panelArea.removeFromTop(32));
 }
 
 bool ScopeEditor::keyPressed(const juce::KeyPress& key)
@@ -453,7 +464,7 @@ void ScopeEditor::updateZoom()
     if (zoomed)
     {
         zoomOverview_.setTimeline(scope_.snapshot());
-        zoomOverview_.setHead(scope_.headPosition());
+        zoomOverview_.setHead(scope_.visibleHeadPosition());
         zoomOverview_.setZoom(scope_.zoom());
     }
     resized();

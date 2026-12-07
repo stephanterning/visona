@@ -97,7 +97,7 @@
           <li><strong>The plugins</strong>, VST3, AU and CLAP on macOS and VST3 and CLAP on Windows and Linux. <strong>Visona</strong> is a pass-through stereo effect that follows the DAW's transport directly. <strong>Visona Sync</strong> is a companion instrument that measures latency for it.</li>
         </ul>
         <p>Visona is free, open-source software under the AGPL-3.0. It is in beta: things can still change from release to release, and your feedback shapes what comes next.</p>
-        <figure><img src="/images/visona-scope.png" alt="Visona drawing a stereo sweep over one bar" loading="lazy"></figure>
+        <figure><img src="/images/visona-scope.png" alt="Visona drawing a stereo sweep over one bar" loading="lazy"><figcaption>Scope with the optional write head visible.</figcaption></figure>
       </section>
 
       <section id="download">
@@ -160,8 +160,8 @@ tar xzf Visona-clap-linux-x86_64.tar.gz -C ~/.clap</code></pre>
 
       <section id="first-start">
         <h2><span class="num">6</span>First start of the app</h2>
-        <p>Open <strong>Settings</strong> with the gear button or <kbd>Cmd</kbd>+<kbd>,</kbd> (<kbd>Ctrl</kbd>+<kbd>,</kbd> on Linux). Every choice is saved at once, and Visona opens the same devices next time.</p>
-        <figure><img src="/images/visona-settings.png" alt="Visona's settings panel" loading="lazy"></figure>
+        <p>Open <strong>Settings</strong> with the gear button or <kbd>Cmd</kbd>+<kbd>,</kbd> (<kbd>Ctrl</kbd>+<kbd>,</kbd> on Linux). Scroll the panel if the window is too short to show all settings. Visona remembers your choices and opens the same devices next time.</p>
+        <figure><img src="/images/visona-settings.png" alt="Visona's settings panel in an earlier version" loading="lazy"><figcaption>Settings in an earlier version of Visona.</figcaption></figure>
         <dl>
           <dt>Audio system, Audio device</dt>
           <dd>The driver type and the interface Visona listens to.</dd>
@@ -175,6 +175,8 @@ tar xzf Visona-clap-linux-x86_64.tar.gz -C ~/.clap</code></pre>
           <dd>The port your DAW sends MIDI Clock to, or <em>None</em> to run free.</dd>
           <dt>Waveform colour</dt>
           <dd>The colour of the waveform, the spectrum fill, the band bars and the stereo views.</dd>
+          <dt>Show write head</dt>
+          <dd>Shows the green sweep line and the small gap ahead of it. Off by default.</dd>
           <dt>View</dt>
           <dd>Only in a very small window, where they do not fit in the control bar: buttons for the diagnostics overlay and full screen.</dd>
         </dl>
@@ -193,7 +195,7 @@ tar xzf Visona-clap-linux-x86_64.tar.gz -C ~/.clap</code></pre>
           <li>Press Play. The sweep starts at bar 1 and follows the DAW's tempo, position and time signature.</li>
           <li>Stop, and the view freezes and dims with <strong>STOPPED</strong> in the status bar. Move the playhead and play again, and the scope picks up at the new position.</li>
         </ol>
-        <p>Use as many instances as you like. Each one saves its own analysis view and view settings, window, gain, auto gain, afterglow, waveform mode and colour in the project. The plugin has no tempo control, pause button or full-screen button, since the DAW drives it; <strong>Settings</strong> holds the waveform colour only. Until the DAW plays, the state reads <strong>STOPPED</strong>, also right after the plugin is loaded.</p>
+        <p>Use as many instances as you like. Each one saves its own analysis view and view settings, window, gain, auto gain, afterglow, waveform mode, colour and write head visibility in the project. The plugin has no tempo control, pause button or full-screen button, since the DAW drives it. Open <strong>Settings</strong> for waveform colour and <strong>Show write head</strong>. Until the DAW plays, the state reads <strong>STOPPED</strong>, also right after the plugin is loaded.</p>
       </section>
 
       <section id="screen">
@@ -201,7 +203,7 @@ tar xzf Visona-clap-linux-x86_64.tar.gz -C ~/.clap</code></pre>
         <ul>
           <li><strong>Status bar</strong>, at the top: tempo, sync state, sample rate, window, gain and zoom.</li>
           <li><strong>Zoom strip</strong>, under the status bar, only while you are zoomed in.</li>
-          <li><strong>Analysis view</strong>: choose Scope, Spectrum (FFT), Spectrum (Band) or Stereo from the control bar. Scope has one lane per channel, left above right, with the bar grid and the green write head.</li>
+          <li><strong>Analysis view</strong>: choose Scope, Spectrum (FFT), Spectrum (Band) or Stereo from the control bar. Scope has one lane per channel, left above right, with the bar grid.</li>
           <li><strong>Control bar</strong>, at the bottom: the view selector, Pause, WINDOW, BPM, GAIN with AUTO, WAVE, then Diagnostics, Full screen and Settings. In the other views WINDOW, BPM and WAVE make way for Afterglow and the view's own button: <strong>Analysis settings</strong> in Spectrum (FFT) and <strong>Reset view</strong> in Stereo.</li>
         </ul>
         <p>The buttons show only their icons; hover over one, or hold a finger on it, for its name. The control bar stays on one row and wraps onto a second only in a narrow desktop window. In a very small window, Diagnostics and Full screen move into Settings.</p>
@@ -322,7 +324,7 @@ tar xzf Visona-clap-linux-x86_64.tar.gz -C ~/.clap</code></pre>
           <li><strong>Bar numbers</strong> run along the bottom. Zoomed in, the labels read bar.beat, and the left edge always says which beat the view starts in.</li>
           <li><strong>The grid resolution</strong>, in the bottom-right corner, reads like <code>1/16 · 125 ms</code>: the note value between the finest lines and its length at the current tempo.</li>
           <li><strong>Lanes</strong> are labelled <strong>L</strong> and <strong>R</strong>, with faint reference lines labelled in dBFS.</li>
-          <li><strong>The write head</strong> is the green line where new audio is drawn. A small gap in front of it erases the previous pass.</li>
+          <li><strong>Show write head</strong> in <strong>Settings</strong> adds a green line and a small gap ahead of the newest audio. It starts off, so the waveform sweeps without the line or gap.</li>
         </ul>
       </section>
 
@@ -335,7 +337,7 @@ tar xzf Visona-clap-linux-x86_64.tar.gz -C ~/.clap</code></pre>
           <li><strong>Scroll sideways</strong>, or hold <kbd>Shift</kbd> and scroll, to move the view.</li>
           <li><strong>Double-click</strong> the scope, press <kbd>Esc</kbd>, or click the <strong>×</strong> on the zoom strip to reset.</li>
         </ul>
-        <p>While zoomed, the <strong>zoom strip</strong> shows the whole window, the part in view and the write head. Drag on it to move the view, round past either end, or click outside the part in view to centre it there.</p>
+        <p>While zoomed, the <strong>zoom strip</strong> shows the whole window and the part in view. It also shows the moving marker when <strong>Show write head</strong> is enabled. Drag on the strip to move the view, round past either end, or click outside the part in view to centre it there.</p>
       </section>
 
       <section id="ruler">

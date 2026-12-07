@@ -53,6 +53,10 @@ SettingsPanel::SettingsPanel(AudioSettings& settings)
     };
     addAndMakeVisible(closeButton_);
 
+    viewport_.setViewedComponent(&rows_, false);
+    viewport_.setScrollBarsShown(true, false);
+    addAndMakeVisible(viewport_);
+
     addRow(deviceTypeRow_, "Audio system");
     addRow(deviceRow_, "Audio device");
     addRow(sampleRateRow_, "Sample rate");
@@ -117,8 +121,14 @@ SettingsPanel::SettingsPanel(AudioSettings& settings)
         if (onWaveformColourChange)
             onWaveformColourChange(index);
     };
-    addAndMakeVisible(colourLabel_);
-    addAndMakeVisible(colourSwatches_);
+    rows_.addAndMakeVisible(colourLabel_);
+    rows_.addAndMakeVisible(colourSwatches_);
+    writeHeadButton_.onClick = [this]
+    {
+        if (onWriteHeadChange)
+            onWriteHeadChange(writeHeadButton_.getToggleState());
+    };
+    rows_.addAndMakeVisible(writeHeadButton_);
 
     viewLabel_.setText("View", juce::dontSendNotification);
     viewLabel_.setColour(juce::Label::textColourId, palette::textDim);
@@ -135,9 +145,9 @@ SettingsPanel::SettingsPanel(AudioSettings& settings)
         if (onFullScreen)
             onFullScreen();
     };
-    addChildComponent(viewLabel_);
-    addChildComponent(diagnosticsButton_);
-    addChildComponent(fullScreenButton_);
+    rows_.addChildComponent(viewLabel_);
+    rows_.addChildComponent(diagnosticsButton_);
+    rows_.addChildComponent(fullScreenButton_);
 
     errorLabel_.setColour(juce::Label::textColourId, palette::error);
     errorLabel_.setJustificationType(juce::Justification::topLeft);
@@ -174,6 +184,11 @@ void SettingsPanel::setWaveformColour(std::size_t index)
     colourSwatches_.setColour(index);
 }
 
+void SettingsPanel::setWriteHeadVisible(bool visible)
+{
+    writeHeadButton_.setToggleState(visible, juce::dontSendNotification);
+}
+
 void SettingsPanel::setViewToggles(bool diagnostics, bool fullScreen)
 {
     diagnosticsButton_.setToggleState(diagnostics, juce::dontSendNotification);
@@ -182,13 +197,18 @@ void SettingsPanel::setViewToggles(bool diagnostics, bool fullScreen)
 
 int SettingsPanel::preferredHeight() const
 {
-    // The input rows, Visona Sync, MIDI, the waveform colour and the view controls.
-    auto rows = static_cast<int>(inputRows_.size()) + 3 + (viewLabel_.isVisible() ? 1 : 0);
+    return 2 * padding + titleHeight + rowGap + rowsHeight() +
+           (errorLabel_.isVisible() ? errorHeight : 0);
+}
+
+int SettingsPanel::rowsHeight() const
+{
+    // The input rows, Visona Sync, MIDI, waveform colour, write head and optional view controls.
+    auto rows = static_cast<int>(inputRows_.size()) + 4 + (viewLabel_.isVisible() ? 1 : 0);
     for (const auto* row : {&deviceTypeRow_, &deviceRow_, &sampleRateRow_, &bufferSizeRow_})
         if (row->choices.isVisible())
             ++rows;
-    return padding + titleHeight + rowGap + rows * (rowHeight + rowGap) +
-           (errorLabel_.isVisible() ? errorHeight : 0) + padding;
+    return rows * (rowHeight + rowGap);
 }
 
 void SettingsPanel::refresh()
@@ -222,6 +242,15 @@ void SettingsPanel::resized()
     title_.setBounds(titleRow);
     area.removeFromTop(rowGap);
 
+    if (errorLabel_.isVisible())
+        errorLabel_.setBounds(area.removeFromBottom(errorHeight));
+    viewport_.setBounds(area);
+    const auto contentHeight = rowsHeight();
+    const auto scrollBarWidth =
+        contentHeight > area.getHeight() ? viewport_.getScrollBarThickness() : 0;
+    rows_.setSize(std::max(0, area.getWidth() - scrollBarWidth), contentHeight);
+    area = rows_.getLocalBounds();
+
     const auto placeRow = [&](Row& row)
     {
         if (!row.choices.isVisible())
@@ -243,6 +272,9 @@ void SettingsPanel::resized()
     colourSwatches_.setBounds(colourRow);
     area.removeFromTop(rowGap);
 
+    writeHeadButton_.setBounds(area.removeFromTop(rowHeight));
+    area.removeFromTop(rowGap);
+
     if (viewLabel_.isVisible())
     {
         auto bounds = area.removeFromTop(rowHeight);
@@ -252,8 +284,6 @@ void SettingsPanel::resized()
         fullScreenButton_.setBounds(bounds);
         area.removeFromTop(rowGap);
     }
-
-    errorLabel_.setBounds(area.removeFromTop(errorHeight));
 }
 
 void SettingsPanel::visibilityChanged()
@@ -272,8 +302,8 @@ void SettingsPanel::addRow(Row& row, const juce::String& labelText)
     row.label.setText(labelText, juce::dontSendNotification);
     row.label.setColour(juce::Label::textColourId, palette::textDim);
     row.label.setFont(juce::FontOptions(15.0f));
-    addAndMakeVisible(row.label);
-    addAndMakeVisible(row.choices);
+    rows_.addAndMakeVisible(row.label);
+    rows_.addAndMakeVisible(row.choices);
 }
 
 void SettingsPanel::showResult(const juce::String& error)

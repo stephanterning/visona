@@ -184,9 +184,8 @@ The clock-loss timeout only applies in `Running`, so a DAW that stops sending cl
   - At the lane edge the waveform is clipped with a *neutral* marker, so display overshoot is not mistaken for audio clipping.
 - **Amplitude references.** A center line, plus faint lines every 3 dB after display gain down to pixel resolution. Right-hand labels follow consecutive 3 dB steps while space allows, with no fixed lower dB limit.
 - **Write head and passes** (D-068).
-  - The head is a thin line in an accent colour outside the waveform colours; there is no green preset.
-  - A small erase gap follows the head.
-  - The previous pass ahead of the head is drawn at full brightness, like the new one; the head line and gap are enough to read the sweep.
+  - The optional head is a thin green line followed by a small erase gap. Both are hidden by default.
+  - The previous pass ahead of the head is drawn at full brightness, like the new one.
 - **Grid.** Neutral gray, not blue.
   - Downbeats and bar lines are strongest and beat lines weaker. A finer note value follows how much is in view: beats only above 2 bars, eighths up to 2, sixteenths up to 1, thirty-seconds up to ½ and sixty-fourths from ¼ bar down (D-087). `gridDivisionFor()` in the core holds the rule.
   - Small bar numbers sit at the bottom edge; a window that starts between bars is labelled bar.beat (D-080). With a bar or less in view, beats are labelled bar.beat too, and the left edge names the beat the view starts in.
@@ -194,7 +193,7 @@ The clock-loss timeout only applies in `Running`, so a DAW that stops sending cl
 - **Zoom** (D-085). Presentation only: the view is a part of the window, from an offset for a span, down to 1/32 of it, and may run past the end of the window into its start.
   - `SweepZoom` in the core holds it and implements zooming around a point and to a selection, and moving the view round past either end of the window (D-089); `ColumnMapping` maps the view's bins to columns, giving up to two column ranges for a range of bins.
   - Past the end of the window, bar numbers read on into the next window.
-  - The head line shows only while the head is in view.
+  - With the write head enabled, the scope shows its line while the head is in view and the zoom strip marks its position in the whole window.
 - **Color tokens.** One central palette holds band, grid, head, lane background, status and error colors. That keeps themes cheap later, without building a theme UI now.
 - **Implementation** (D-054):
   - CPU rasterization into `juce::Image` tiles 64 physical pixels wide via `BitmapData`, at physical pixel resolution (HiDPI) (D-071).

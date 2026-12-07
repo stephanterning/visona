@@ -88,6 +88,7 @@ private:
     juce::TextButton appearanceClose_;
     juce::Label colourLabel_;
     ColourSwatches colourSwatches_;
+    juce::ToggleButton writeHeadButton_{"Show write head"};
     Tooltips tooltips_{*this};
 
     std::size_t window_ = 2;

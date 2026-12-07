@@ -108,6 +108,9 @@ public:
     [[nodiscard]] std::size_t waveformColour(std::size_t count, std::size_t fallback) const;
     void setWaveformColour(std::size_t index);
 
+    [[nodiscard]] bool showWriteHead() const;
+    void setShowWriteHead(bool visible);
+
     /** Whether auto gain is on (D-100); off if nothing is saved. */
     [[nodiscard]] bool autoGain() const;
     void setAutoGain(bool isOn);
