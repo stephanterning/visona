@@ -3,6 +3,7 @@
 #include "ChannelNames.h"
 #include "Palette.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace visona
@@ -17,6 +18,10 @@ constexpr int rowHeight = 44;
 constexpr int rowGap = 8;
 constexpr int labelWidth = 130;
 constexpr int errorHeight = 48;
+constexpr int brightnessLabelHeight = 24;
+constexpr int minimumBrightness = 1;
+constexpr int maximumBrightness = 100;
+constexpr int brightnessStep = 10;
 
 juce::String sampleRateText(double sampleRate)
 {
@@ -55,7 +60,42 @@ SettingsPanel::SettingsPanel(AudioSettings& settings)
 
     viewport_.setViewedComponent(&rows_, false);
     viewport_.setScrollBarsShown(true, false);
+    viewport_.setScrollOnDragMode(juce::Viewport::ScrollOnDragMode::all);
     addAndMakeVisible(viewport_);
+
+    brightnessLabel_.setText("Display Brightness", juce::dontSendNotification);
+    brightnessLabel_.setColour(juce::Label::textColourId, palette::textDim);
+    brightnessLabel_.setFont(juce::FontOptions(15.0f));
+    brightnessSlider_.setTitle("Display Brightness");
+    brightnessSlider_.setSliderStyle(juce::Slider::LinearHorizontal);
+    brightnessSlider_.setTextBoxStyle(juce::Slider::TextBoxRight, true, 54, 28);
+    brightnessSlider_.setTextValueSuffix("%");
+    brightnessSlider_.setRange(minimumBrightness, maximumBrightness, 1);
+    brightnessSlider_.setViewportIgnoreDragFlag(true);
+    brightnessSlider_.setColour(juce::Slider::trackColourId, palette::level);
+    brightnessSlider_.setColour(juce::Slider::thumbColourId, palette::text);
+    brightnessSlider_.onValueChange = [this]
+    {
+        if (onDisplayBrightnessChange)
+            onDisplayBrightnessChange(juce::roundToInt(brightnessSlider_.getValue()));
+    };
+    brightnessMinus_.setRepeatSpeed(-1, -1);
+    brightnessPlus_.setRepeatSpeed(-1, -1);
+    brightnessMinus_.onClick = [this]
+    {
+        brightnessSlider_.setValue(brightnessSlider_.getValue() - brightnessStep,
+                                   juce::sendNotificationSync);
+    };
+    brightnessPlus_.onClick = [this]
+    {
+        const auto current = juce::roundToInt(brightnessSlider_.getValue());
+        const auto next = current == minimumBrightness ? brightnessStep : current + brightnessStep;
+        brightnessSlider_.setValue(next, juce::sendNotificationSync);
+    };
+    rows_.addChildComponent(brightnessLabel_);
+    rows_.addChildComponent(brightnessSlider_);
+    rows_.addChildComponent(brightnessMinus_);
+    rows_.addChildComponent(brightnessPlus_);
 
     addRow(deviceTypeRow_, "Audio system");
     addRow(deviceRow_, "Audio device");
@@ -189,6 +229,30 @@ void SettingsPanel::setWriteHeadVisible(bool visible)
     writeHeadButton_.setToggleState(visible, juce::dontSendNotification);
 }
 
+void SettingsPanel::setDisplayBrightness(std::optional<int> percent)
+{
+    if (percent && brightnessSlider_.getThumbBeingDragged() < 0)
+        brightnessSlider_.setValue(*percent, juce::dontSendNotification);
+    brightnessSlider_.setEnabled(true);
+    brightnessMinus_.setEnabled(percent && *percent > minimumBrightness);
+    brightnessPlus_.setEnabled(percent && *percent < maximumBrightness);
+    if (percent.has_value() != brightnessSlider_.isVisible())
+    {
+        brightnessSlider_.setVisible(percent.has_value());
+        brightnessLabel_.setVisible(percent.has_value());
+        brightnessMinus_.setVisible(percent.has_value());
+        brightnessPlus_.setVisible(percent.has_value());
+        notifyPreferredHeight();
+    }
+}
+
+void SettingsPanel::setDisplayBrightnessUpdating()
+{
+    brightnessSlider_.setEnabled(false);
+    brightnessMinus_.setEnabled(false);
+    brightnessPlus_.setEnabled(false);
+}
+
 void SettingsPanel::setViewToggles(bool diagnostics, bool fullScreen)
 {
     diagnosticsButton_.setToggleState(diagnostics, juce::dontSendNotification);
@@ -208,7 +272,9 @@ int SettingsPanel::rowsHeight() const
     for (const auto* row : {&deviceTypeRow_, &deviceRow_, &sampleRateRow_, &bufferSizeRow_})
         if (row->choices.isVisible())
             ++rows;
-    return rows * (rowHeight + rowGap);
+    const auto brightnessHeight =
+        brightnessSlider_.isVisible() ? brightnessLabelHeight + rowHeight + rowGap : 0;
+    return rows * (rowHeight + rowGap) + brightnessHeight;
 }
 
 void SettingsPanel::refresh()
@@ -251,26 +317,31 @@ void SettingsPanel::resized()
     rows_.setSize(std::max(0, area.getWidth() - scrollBarWidth), contentHeight);
     area = rows_.getLocalBounds();
 
-    const auto placeRow = [&](Row& row)
+    const auto placeRow = [&](juce::Label& label, juce::Component& control)
     {
-        if (!row.choices.isVisible())
+        if (!control.isVisible())
             return;
         auto bounds = area.removeFromTop(rowHeight);
-        row.label.setBounds(bounds.removeFromLeft(labelWidth));
-        row.choices.setBounds(bounds);
+        label.setBounds(bounds.removeFromLeft(labelWidth));
+        control.setBounds(bounds);
         area.removeFromTop(rowGap);
     };
+    if (brightnessSlider_.isVisible())
+    {
+        brightnessLabel_.setBounds(area.removeFromTop(brightnessLabelHeight));
+        auto bounds = area.removeFromTop(rowHeight);
+        brightnessMinus_.setBounds(bounds.removeFromLeft(rowHeight));
+        brightnessPlus_.setBounds(bounds.removeFromRight(rowHeight));
+        brightnessSlider_.setBounds(bounds);
+        area.removeFromTop(rowGap);
+    }
     for (auto* row : {&deviceTypeRow_, &deviceRow_, &sampleRateRow_, &bufferSizeRow_})
-        placeRow(*row);
+        placeRow(row->label, row->choices);
     for (auto& row : inputRows_)
-        placeRow(*row);
-    placeRow(syncRow_);
-    placeRow(midiRow_);
-
-    auto colourRow = area.removeFromTop(rowHeight);
-    colourLabel_.setBounds(colourRow.removeFromLeft(labelWidth));
-    colourSwatches_.setBounds(colourRow);
-    area.removeFromTop(rowGap);
+        placeRow(row->label, row->choices);
+    placeRow(syncRow_.label, syncRow_.choices);
+    placeRow(midiRow_.label, midiRow_.choices);
+    placeRow(colourLabel_, colourSwatches_);
 
     writeHeadButton_.setBounds(area.removeFromTop(rowHeight));
     area.removeFromTop(rowGap);
@@ -289,7 +360,10 @@ void SettingsPanel::resized()
 void SettingsPanel::visibilityChanged()
 {
     if (isVisible())
+    {
+        viewport_.setViewPosition(0, 0);
         refresh();
+    }
 }
 
 void SettingsPanel::changeListenerCallback(juce::ChangeBroadcaster*)

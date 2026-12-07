@@ -13,6 +13,7 @@
 
 void runStereoUiChecks(const juce::File& folder);
 void runAnalysisSelectorUiChecks();
+void runSettingsPanelUiChecks();
 
 namespace visona
 {
@@ -256,6 +257,7 @@ int main(int argc, char** argv)
         check(folder.createDirectory().wasOk(), "Cannot create output directory");
         runStereoUiChecks(folder);
         runAnalysisSelectorUiChecks();
+        runSettingsPanelUiChecks();
         check(visona::SpectrumRenderBenchmark::bandDirtyRegionsMatchFull(),
               "Band partial repaint differs from a complete redraw");
         check(visona::SpectrumRenderBenchmark::verifyControls(),

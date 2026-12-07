@@ -3,11 +3,13 @@
 #include "AudioSettings.h"
 #include "ChoiceBox.h"
 #include "ColourSwatches.h"
+#include "StepButton.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace visona
@@ -39,6 +41,11 @@ public:
 
     std::function<void(bool visible)> onWriteHeadChange;
     void setWriteHeadVisible(bool visible);
+
+    /** Controls the attached display when the standalone app has detected hardware support. */
+    std::function<void(int percent)> onDisplayBrightnessChange;
+    void setDisplayBrightness(std::optional<int> percent);
+    void setDisplayBrightnessUpdating();
 
     /** Called when the user toggles the view controls. */
     std::function<void()> onDiagnostics;
@@ -88,6 +95,10 @@ private:
     juce::TextButton closeButton_;
     juce::Component rows_;
     juce::Viewport viewport_;
+    juce::Label brightnessLabel_;
+    juce::Slider brightnessSlider_;
+    StepButton brightnessMinus_{"Decrease display brightness", -1};
+    StepButton brightnessPlus_{"Increase display brightness", 1};
     Row deviceTypeRow_;
     Row deviceRow_;
     Row sampleRateRow_;

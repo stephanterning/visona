@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <utility>
 
 namespace visona
 {
@@ -119,6 +120,11 @@ MainComponent::MainComponent(AudioEngine& engine, Settings& settings, bool kiosk
         zoomOverview_.setHead(scope_.visibleHeadPosition());
         settings_.setShowWriteHead(visible);
     };
+
+#if JUCE_LINUX
+    settingsPanel_.onDisplayBrightnessChange = [this](int percent)
+    { updateDisplayBrightness(percent); };
+#endif
     scope_.onTransportChange = [this]
     {
         zoomOverview_.setTimeline(scope_.snapshot());
@@ -365,6 +371,15 @@ void MainComponent::changeListenerCallback(juce::ChangeBroadcaster*)
 
 void MainComponent::timerCallback()
 {
+#if JUCE_LINUX
+    const auto now = nowSeconds();
+    if (displayBrightnessDeadline_ && now >= *displayBrightnessDeadline_ && !displayBrightnessBusy_)
+    {
+        // Keep retrying at most once per second until the display confirms recovery.
+        displayBrightnessDeadline_ = now + 1.0;
+        updateDisplayBrightness(10);
+    }
+#endif
     updateToggles();
     updateStatus();
     updateDiagnostics();
@@ -500,10 +515,71 @@ void MainComponent::showSettings(bool shouldShow)
 {
     scrim_.setVisible(shouldShow);
     settingsPanel_.setVisible(shouldShow);
+#if JUCE_LINUX
+    if (shouldShow)
+        updateDisplayBrightness(std::nullopt);
+    else
+        displayBrightnessDeadline_.reset();
+#endif
     updateToggles();
     if (!shouldShow)
         grabKeyboardFocus();
 }
+
+#if JUCE_LINUX
+void MainComponent::updateDisplayBrightness(std::optional<int> percent)
+{
+    if (displayBrightnessBusy_)
+    {
+        if (percent)
+            pendingDisplayBrightness_ = percent;
+        return;
+    }
+    if (percent && !displayBrightness_)
+        return;
+
+    if (!displayBrightnessJobs_)
+        displayBrightnessJobs_ = std::make_unique<juce::ThreadPool>(1);
+
+    if (percent == 1)
+        displayBrightnessDeadline_ = nowSeconds() + 30.0;
+
+    displayBrightnessBusy_ = true;
+    if (!percent)
+        settingsPanel_.setDisplayBrightnessUpdating();
+    const juce::Component::SafePointer<MainComponent> self(this);
+    displayBrightnessJobs_->addJob(
+        [self, percent, display = displayBrightness_]
+        {
+            auto result = percent ? display->setPercent(*percent) : PiDisplayBrightness::read();
+            juce::MessageManager::callAsync(
+                [self, result = std::move(result)]() mutable
+                {
+                    if (auto* component = self.getComponent())
+                    {
+                        component->displayBrightnessBusy_ = false;
+                        std::optional<int> level;
+                        if (result)
+                        {
+                            level = result->percent();
+                            if (*level > 1)
+                                component->displayBrightnessDeadline_.reset();
+                        }
+                        // A failed readback can follow a successful write. Keep the display
+                        // identity available so the fallback can still try to raise brightness.
+                        const auto pending =
+                            std::exchange(component->pendingDisplayBrightness_, std::nullopt);
+                        if (result || (!component->displayBrightnessDeadline_ && !pending))
+                            component->displayBrightness_ = std::move(result);
+                        if (pending && pending != level)
+                            component->updateDisplayBrightness(pending);
+                        else
+                            component->settingsPanel_.setDisplayBrightness(level);
+                    }
+                });
+        });
+}
+#endif
 
 void MainComponent::showDiagnostics(bool shouldShow)
 {
