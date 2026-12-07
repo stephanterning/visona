@@ -40,6 +40,8 @@ if(APPLE)
         src/MacWindow.mm)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Visona PRIVATE
+        src/PiDisplayBrightness.cpp
+        src/PiDisplayBrightness.h
         src/X11Display.cpp
         src/X11Display.h)
 endif()

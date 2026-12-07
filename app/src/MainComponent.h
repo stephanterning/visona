@@ -17,8 +17,13 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#if JUCE_LINUX
+#include "PiDisplayBrightness.h"
+#endif
+
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -78,6 +83,9 @@ private:
     void setWaveformMode(WaveformMode mode);
     void setWaveformColour(std::size_t index);
     void showSettings(bool shouldShow);
+#if JUCE_LINUX
+    void updateDisplayBrightness(std::optional<int> percent);
+#endif
     void showDiagnostics(bool shouldShow);
     void toggleFullScreen();
     [[nodiscard]] bool isFullScreen() const;
@@ -138,6 +146,12 @@ private:
     double performanceAnalysis_ = 0.0;
     bool allocationCheckWorks_ = false;
     bool reportedCallbackAllocation_ = false;
+
+#if JUCE_LINUX
+    std::optional<PiDisplayBrightness> displayBrightness_;
+    bool displayBrightnessBusy_ = false;
+    std::unique_ptr<juce::ThreadPool> displayBrightnessJobs_;
+#endif
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)
 };

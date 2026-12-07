@@ -392,6 +392,7 @@ tar xzf Visona-clap-linux-x86_64.tar.gz -C ~/.clap</code></pre>
       <section id="full-screen">
         <h2><span class="num">26</span>Full screen and kiosk mode</h2>
         <p>In the app, <kbd>F</kbd> or the Full screen button toggles full screen. On a Raspberry Pi installed with <code>install-visona.sh</code>, Visona starts full screen at login in kiosk mode, with the control bar drawn larger for touch. The display can be switched on after boot, turned off and on, or changed to another resolution, and Visona follows. To quit kiosk mode from SSH, run <code>pkill Visona</code>.</p>
+        <p>On a Raspberry Pi with one connected HDMI display that supports DDC/CI, open Settings and use <strong>Display Brightness</strong> to adjust the screen. The slider applies the change when you release it. The minus and plus buttons adjust the level by 10 percentage points, within a range of 10% to 100%.</p>
       </section>
 
       <section id="touch">

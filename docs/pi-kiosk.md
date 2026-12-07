@@ -103,6 +103,8 @@ The interfaces can be plugged in before or after boot, and unplugged and plugged
 
 The display can be switched on after the Pi has booted, switched off and on, or changed to another resolution: the kiosk window asks the compositor for fullscreen and follows the display (D-103).
 
+**Display Brightness** appears in Visona's Settings when one HDMI display is connected and responds to a DDC/CI brightness query. Drag and release the slider to apply a value or tap the minus and plus buttons to move by 10 percentage points. The controls cover 10% to 100%. If you reconnect the display, reopen Settings to refresh the control.
+
 ## Touchscreen
 
 A USB or DSI multitouch screen, such as a Waveshare 10.1", needs no driver: Raspberry Pi OS sees it as a touchscreen. In kiosk mode a tap works as a click, dragging across the scope zooms to that part, a finger held still for half a second draws the measuring rectangle, and a two-finger pinch zooms around the point between the fingers and moves the view with them. A finger held still on a control for half a second shows its tooltip until it lifts, and a tap outside the settings panel closes it.

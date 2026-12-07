@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <utility>
 
 namespace visona
 {
@@ -119,6 +120,11 @@ MainComponent::MainComponent(AudioEngine& engine, Settings& settings, bool kiosk
         zoomOverview_.setHead(scope_.visibleHeadPosition());
         settings_.setShowWriteHead(visible);
     };
+
+#if JUCE_LINUX
+    settingsPanel_.onDisplayBrightnessChange = [this](int percent)
+    { updateDisplayBrightness(percent); };
+#endif
     scope_.onTransportChange = [this]
     {
         zoomOverview_.setTimeline(scope_.snapshot());
@@ -500,10 +506,47 @@ void MainComponent::showSettings(bool shouldShow)
 {
     scrim_.setVisible(shouldShow);
     settingsPanel_.setVisible(shouldShow);
+#if JUCE_LINUX
+    if (shouldShow)
+        updateDisplayBrightness(std::nullopt);
+#endif
     updateToggles();
     if (!shouldShow)
         grabKeyboardFocus();
 }
+
+#if JUCE_LINUX
+void MainComponent::updateDisplayBrightness(std::optional<int> percent)
+{
+    if (displayBrightnessBusy_ || (percent && !displayBrightness_))
+        return;
+
+    if (!displayBrightnessJobs_)
+        displayBrightnessJobs_ = std::make_unique<juce::ThreadPool>(1);
+
+    displayBrightnessBusy_ = true;
+    settingsPanel_.setDisplayBrightnessUpdating();
+    const juce::Component::SafePointer<MainComponent> self(this);
+    displayBrightnessJobs_->addJob(
+        [self, percent, display = displayBrightness_]
+        {
+            auto result = percent ? display->setPercent(*percent) : PiDisplayBrightness::read();
+            juce::MessageManager::callAsync(
+                [self, result = std::move(result)]() mutable
+                {
+                    if (auto* component = self.getComponent())
+                    {
+                        component->displayBrightnessBusy_ = false;
+                        component->displayBrightness_ = std::move(result);
+                        std::optional<int> level;
+                        if (component->displayBrightness_)
+                            level = component->displayBrightness_->percent();
+                        component->settingsPanel_.setDisplayBrightness(level);
+                    }
+                });
+        });
+}
+#endif
 
 void MainComponent::showDiagnostics(bool shouldShow)
 {
