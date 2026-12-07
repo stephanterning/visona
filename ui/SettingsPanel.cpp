@@ -19,7 +19,7 @@ constexpr int rowGap = 8;
 constexpr int labelWidth = 130;
 constexpr int errorHeight = 48;
 constexpr int brightnessLabelHeight = 24;
-constexpr int minimumBrightness = 10;
+constexpr int minimumBrightness = 1;
 constexpr int maximumBrightness = 100;
 constexpr int brightnessStep = 10;
 

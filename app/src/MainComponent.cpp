@@ -371,6 +371,15 @@ void MainComponent::changeListenerCallback(juce::ChangeBroadcaster*)
 
 void MainComponent::timerCallback()
 {
+#if JUCE_LINUX
+    const auto now = nowSeconds();
+    if (displayBrightnessDeadline_ && now >= *displayBrightnessDeadline_ && !displayBrightnessBusy_)
+    {
+        // Keep retrying at most once per second until the display confirms recovery.
+        displayBrightnessDeadline_ = now + 1.0;
+        updateDisplayBrightness(10);
+    }
+#endif
     updateToggles();
     updateStatus();
     updateDiagnostics();
@@ -509,6 +518,8 @@ void MainComponent::showSettings(bool shouldShow)
 #if JUCE_LINUX
     if (shouldShow)
         updateDisplayBrightness(std::nullopt);
+    else
+        displayBrightnessDeadline_.reset();
 #endif
     updateToggles();
     if (!shouldShow)
@@ -524,6 +535,9 @@ void MainComponent::updateDisplayBrightness(std::optional<int> percent)
     if (!displayBrightnessJobs_)
         displayBrightnessJobs_ = std::make_unique<juce::ThreadPool>(1);
 
+    if (percent == 1)
+        displayBrightnessDeadline_ = nowSeconds() + 30.0;
+
     displayBrightnessBusy_ = true;
     settingsPanel_.setDisplayBrightnessUpdating();
     const juce::Component::SafePointer<MainComponent> self(this);
@@ -537,10 +551,17 @@ void MainComponent::updateDisplayBrightness(std::optional<int> percent)
                     if (auto* component = self.getComponent())
                     {
                         component->displayBrightnessBusy_ = false;
-                        component->displayBrightness_ = std::move(result);
                         std::optional<int> level;
-                        if (component->displayBrightness_)
-                            level = component->displayBrightness_->percent();
+                        if (result)
+                        {
+                            level = result->percent();
+                            if (*level > 1)
+                                component->displayBrightnessDeadline_.reset();
+                        }
+                        // A failed readback can follow a successful write. Keep the display
+                        // identity available so the fallback can still try to raise brightness.
+                        if (result || !component->displayBrightnessDeadline_)
+                            component->displayBrightness_ = std::move(result);
                         component->settingsPanel_.setDisplayBrightness(level);
                     }
                 });

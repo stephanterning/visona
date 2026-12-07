@@ -103,7 +103,7 @@ The interfaces can be plugged in before or after boot, and unplugged and plugged
 
 The display can be switched on after the Pi has booted, switched off and on, or changed to another resolution: the kiosk window asks the compositor for fullscreen and follows the display (D-103).
 
-**Display Brightness** appears in Visona's Settings when one HDMI display is connected and responds to a DDC/CI brightness query. Drag and release the slider to apply a value or tap the minus and plus buttons to move by 10 percentage points. The controls cover 10% to 100%. If you reconnect the display, reopen Settings to refresh the control.
+**Display Brightness** appears in Visona's Settings when one HDMI display is connected and responds to a DDC/CI brightness query. Drag and release the slider to apply a value or tap the minus and plus buttons to move by 10 percentage points. The controls cover 1% to 100%. At 1%, Visona restores 10% after 30 seconds if Settings is still open and the brightness has not been raised. If you reconnect the display, reopen Settings to refresh the control.
 
 ## Touchscreen
 

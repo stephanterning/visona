@@ -109,11 +109,11 @@ void runSettingsPanelUiChecks()
     check(requested == 70, "Brightness minus did not subtract ten percentage points");
     plus.onClick();
     check(requested == 80, "Brightness plus did not add ten percentage points");
-    panel.setDisplayBrightness(12);
+    panel.setDisplayBrightness(8);
     minus.onClick();
-    check(requested == 10 && juce::roundToInt(slider.getMinimum()) == 10,
+    check(requested == 1 && juce::roundToInt(slider.getMinimum()) == 1,
           "Brightness could be set too low");
-    panel.setDisplayBrightness(10);
+    panel.setDisplayBrightness(1);
     check(!minus.isEnabled(), "Brightness minus stayed enabled at the minimum");
     panel.setDisplayBrightnessUpdating();
     check(!slider.isEnabled() && !plus.isEnabled(), "Brightness controls queued a pending write");
