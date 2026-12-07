@@ -150,6 +150,7 @@ private:
 #if JUCE_LINUX
     std::optional<PiDisplayBrightness> displayBrightness_;
     bool displayBrightnessBusy_ = false;
+    std::optional<int> pendingDisplayBrightness_;
     std::optional<double> displayBrightnessDeadline_;
     std::unique_ptr<juce::ThreadPool> displayBrightnessJobs_;
 #endif

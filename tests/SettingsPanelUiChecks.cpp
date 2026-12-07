@@ -120,7 +120,8 @@ void runSettingsPanelUiChecks()
     plus.onClick();
     check(requested == 20, "Brightness plus did not resume ten percentage point steps");
     panel.setDisplayBrightnessUpdating();
-    check(!slider.isEnabled() && !plus.isEnabled(), "Brightness controls queued a pending write");
+    check(!slider.isEnabled() && !plus.isEnabled(),
+          "Brightness controls stayed enabled during discovery");
     panel.setDisplayBrightness(std::nullopt);
     check(!slider.isVisible() && !minus.isVisible() && !plus.isVisible() &&
               panel.preferredHeight() == compactHeight,

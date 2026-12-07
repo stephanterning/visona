@@ -170,7 +170,8 @@ std::optional<PiDisplayBrightness> PiDisplayBrightness::setPercent(int percent) 
                                                           static_cast<std::uint8_t>(value), 0});
     if (!sent)
         return std::nullopt;
-    std::this_thread::sleep_for(100ms);
+    // DDC/CI requires at least 50 ms before the next command after Set VCP.
+    std::this_thread::sleep_for(55ms);
     return read(display_, bus.fd());
 }
 

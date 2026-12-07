@@ -71,7 +71,6 @@ SettingsPanel::SettingsPanel(AudioSettings& settings)
     brightnessSlider_.setTextBoxStyle(juce::Slider::TextBoxRight, true, 54, 28);
     brightnessSlider_.setTextValueSuffix("%");
     brightnessSlider_.setRange(minimumBrightness, maximumBrightness, 1);
-    brightnessSlider_.setChangeNotificationOnlyOnRelease(true);
     brightnessSlider_.setViewportIgnoreDragFlag(true);
     brightnessSlider_.setColour(juce::Slider::trackColourId, palette::level);
     brightnessSlider_.setColour(juce::Slider::thumbColourId, palette::text);
@@ -232,7 +231,7 @@ void SettingsPanel::setWriteHeadVisible(bool visible)
 
 void SettingsPanel::setDisplayBrightness(std::optional<int> percent)
 {
-    if (percent)
+    if (percent && brightnessSlider_.getThumbBeingDragged() < 0)
         brightnessSlider_.setValue(*percent, juce::dontSendNotification);
     brightnessSlider_.setEnabled(true);
     brightnessMinus_.setEnabled(percent && *percent > minimumBrightness);

@@ -529,7 +529,13 @@ void MainComponent::showSettings(bool shouldShow)
 #if JUCE_LINUX
 void MainComponent::updateDisplayBrightness(std::optional<int> percent)
 {
-    if (displayBrightnessBusy_ || (percent && !displayBrightness_))
+    if (displayBrightnessBusy_)
+    {
+        if (percent)
+            pendingDisplayBrightness_ = percent;
+        return;
+    }
+    if (percent && !displayBrightness_)
         return;
 
     if (!displayBrightnessJobs_)
@@ -539,7 +545,8 @@ void MainComponent::updateDisplayBrightness(std::optional<int> percent)
         displayBrightnessDeadline_ = nowSeconds() + 30.0;
 
     displayBrightnessBusy_ = true;
-    settingsPanel_.setDisplayBrightnessUpdating();
+    if (!percent)
+        settingsPanel_.setDisplayBrightnessUpdating();
     const juce::Component::SafePointer<MainComponent> self(this);
     displayBrightnessJobs_->addJob(
         [self, percent, display = displayBrightness_]
@@ -560,9 +567,14 @@ void MainComponent::updateDisplayBrightness(std::optional<int> percent)
                         }
                         // A failed readback can follow a successful write. Keep the display
                         // identity available so the fallback can still try to raise brightness.
-                        if (result || !component->displayBrightnessDeadline_)
+                        const auto pending =
+                            std::exchange(component->pendingDisplayBrightness_, std::nullopt);
+                        if (result || (!component->displayBrightnessDeadline_ && !pending))
                             component->displayBrightness_ = std::move(result);
-                        component->settingsPanel_.setDisplayBrightness(level);
+                        if (pending && pending != level)
+                            component->updateDisplayBrightness(pending);
+                        else
+                            component->settingsPanel_.setDisplayBrightness(level);
                     }
                 });
         });
