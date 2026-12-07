@@ -175,6 +175,15 @@ void ScopeView::setWaveformColour(juce::Colour colour)
     repaint();
 }
 
+void ScopeView::setWriteHeadVisible(bool visible)
+{
+    if (visible == writeHeadVisible_)
+        return;
+    writeHeadVisible_ = visible;
+    needsFullRender_ = true;
+    repaint();
+}
+
 void ScopeView::setPaused(bool paused)
 {
     if (paused == paused_)
@@ -782,7 +791,7 @@ void ScopeView::drawPauseMark(juce::Graphics& g) const
 
 std::pair<int, int> ScopeView::headColumns(const SweepBuffer& sweep) const noexcept
 {
-    if (sweep.pass() == 0 || sweep.numBins() == 0 || width_ <= 0 ||
+    if (!writeHeadVisible_ || sweep.pass() == 0 || sweep.numBins() == 0 || width_ <= 0 ||
         mapping_.numBins() != sweep.numBins())
         return {-1, -1};
 
@@ -798,10 +807,10 @@ std::pair<int, int> ScopeView::headColumns(const SweepBuffer& sweep) const noexc
     return {start, std::min(start + headWidth_ + gapWidth_ - 1, width_ - 1)};
 }
 
-double ScopeView::headPosition() const noexcept
+double ScopeView::visibleHeadPosition() const noexcept
 {
     const auto& sweep = snapshots_.readBuffer().sweep;
-    if (sweep.pass() == 0 || sweep.numBins() == 0)
+    if (!writeHeadVisible_ || sweep.pass() == 0 || sweep.numBins() == 0)
         return -1.0;
     return static_cast<double>((sweep.head() + 1) % sweep.numBins()) /
            static_cast<double>(sweep.numBins());

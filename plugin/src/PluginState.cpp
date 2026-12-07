@@ -99,6 +99,7 @@ void PluginInstanceState::writeTo(juce::XmlElement& root) const
     root.setAttribute("window", static_cast<int>(window));
     root.setAttribute("waveformMode", modeToString(waveformMode));
     root.setAttribute("waveformColour", static_cast<int>(waveformColour));
+    root.setAttribute("showWriteHead", showWriteHead);
     root.setAttribute("hasInstanceAppearance", hasInstanceAppearance);
 }
 
@@ -124,6 +125,7 @@ void PluginInstanceState::readFrom(const juce::XmlElement& root, PluginGlobalDef
         colour >= 0 && static_cast<std::size_t>(colour) < palette::waveformColours.size()
             ? static_cast<std::size_t>(colour)
             : palette::defaultWaveformColour;
+    showWriteHead = root.getBoolAttribute("showWriteHead", false);
     hasInstanceAppearance = root.getBoolAttribute("hasInstanceAppearance", false);
     if (!hasInstanceAppearance)
     {

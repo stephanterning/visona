@@ -113,6 +113,12 @@ MainComponent::MainComponent(AudioEngine& engine, Settings& settings, bool kiosk
     controlBar_.onPauseButton = [this] { pressPauseButton(); };
     controlBar_.waveform().onModeChange = [this](WaveformMode mode) { setWaveformMode(mode); };
     settingsPanel_.onWaveformColourChange = [this](std::size_t index) { setWaveformColour(index); };
+    settingsPanel_.onWriteHeadChange = [this](bool visible)
+    {
+        scope_.setWriteHeadVisible(visible);
+        zoomOverview_.setHead(scope_.visibleHeadPosition());
+        settings_.setShowWriteHead(visible);
+    };
     scope_.onTransportChange = [this]
     {
         zoomOverview_.setTimeline(scope_.snapshot());
@@ -123,7 +129,7 @@ MainComponent::MainComponent(AudioEngine& engine, Settings& settings, bool kiosk
     scope_.onFrame = [this]
     {
         if (zoomOverview_.isVisible())
-            zoomOverview_.setHead(scope_.headPosition());
+            zoomOverview_.setHead(scope_.visibleHeadPosition());
         followAutoGain();
     };
     zoomOverview_.onReset = [this] { scope_.resetZoom(); };
@@ -149,6 +155,9 @@ MainComponent::MainComponent(AudioEngine& engine, Settings& settings, bool kiosk
     spectrum_.setWaveformColour(palette::waveformColours[colour].colour);
     bandSpectrum_.setWaveformColour(palette::waveformColours[colour].colour);
     stereo_.setWaveformColour(palette::waveformColours[colour].colour);
+    const auto showWriteHead = settings_.showWriteHead();
+    settingsPanel_.setWriteHeadVisible(showWriteHead);
+    scope_.setWriteHeadVisible(showWriteHead);
     showGainDb(settings_.displayGain());
     setAutoGain(settings_.autoGain());
 
@@ -652,7 +661,7 @@ void MainComponent::updateZoom()
     if ((analysisView_ == 0 && zoom.isZoomed()) != zoomOverview_.isVisible())
     {
         zoomOverview_.setTimeline(scope_.snapshot());
-        zoomOverview_.setHead(scope_.headPosition());
+        zoomOverview_.setHead(scope_.visibleHeadPosition());
         zoomOverview_.setVisible(analysisView_ == 0 && zoom.isZoomed());
         resized();
     }

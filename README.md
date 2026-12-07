@@ -33,7 +33,7 @@ The **plugin** (pass-through stereo effect, host transport) ships as VST3, AU an
 
 ## What you get
 
-- **Sweep scope** with bar grid, stacked L/R lanes and a bright write head
+- **Sweep scope** with bar grid, stacked L/R lanes and an optional write head
 - **MIDI Clock** sync with Start, Stop, Continue and Song Position Pointer
 - **FREE mode** — free-running sweep at a manual BPM when MIDI Clock is absent
 - **Pause** (app) — hold the view and stop the analysis when movement distracts, or to save CPU

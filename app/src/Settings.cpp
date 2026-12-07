@@ -18,6 +18,7 @@ constexpr auto midiInputNameKey = "midiInputName";
 constexpr auto freeTempoKey = "freeTempo";
 constexpr auto waveformModeKey = "waveformMode";
 constexpr auto waveformColourKey = "waveformColour";
+constexpr auto showWriteHeadKey = "showWriteHead";
 constexpr auto autoGainKey = "autoGain";
 
 juce::PropertiesFile::Options fileOptions()
@@ -147,6 +148,16 @@ std::size_t Settings::waveformColour(std::size_t count, std::size_t fallback) co
 void Settings::setWaveformColour(std::size_t index)
 {
     properties_.setValue(waveformColourKey, static_cast<int>(index));
+}
+
+bool Settings::showWriteHead() const
+{
+    return properties_.getBoolValue(showWriteHeadKey, false);
+}
+
+void Settings::setShowWriteHead(bool visible)
+{
+    properties_.setValue(showWriteHeadKey, visible);
 }
 
 bool Settings::autoGain() const

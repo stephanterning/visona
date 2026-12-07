@@ -42,6 +42,7 @@ struct PluginInstanceState
     std::size_t window = 2;
     WaveformMode waveformMode = WaveformMode::precise;
     std::size_t waveformColour = 0;
+    bool showWriteHead = false;
     bool hasInstanceAppearance = false;
 
     void writeTo(juce::XmlElement& root) const;

@@ -16,7 +16,7 @@ namespace visona
 /**
     The settings overlay: audio device, sample rate, buffer size, the device input channel for each
     source channel, the input Visona Sync comes in on (D-109), the MIDI input for MIDI Clock and
-    the waveform colour (D-093). Any input channel can feed any source channel. In small windows it
+    the waveform appearance. Any input channel can feed any source channel. In small windows it
     also holds the view controls that no longer fit in the control bar. The panel is opaque, so it
     never makes the view behind it repaint.
 */
@@ -36,6 +36,9 @@ public:
     std::function<void(std::size_t index)> onWaveformColourChange;
 
     void setWaveformColour(std::size_t index);
+
+    std::function<void(bool visible)> onWriteHeadChange;
+    void setWriteHeadVisible(bool visible);
 
     /** Called when the user toggles the view controls. */
     std::function<void()> onDiagnostics;
@@ -70,6 +73,7 @@ private:
     void addRow(Row& row, const juce::String& labelText);
     void showResult(const juce::String& error);
     void notifyPreferredHeight();
+    [[nodiscard]] int rowsHeight() const;
 
     void refreshDeviceTypes();
     void refreshDevices();
@@ -82,6 +86,8 @@ private:
 
     juce::Label title_;
     juce::TextButton closeButton_;
+    juce::Component rows_;
+    juce::Viewport viewport_;
     Row deviceTypeRow_;
     Row deviceRow_;
     Row sampleRateRow_;
@@ -91,6 +97,7 @@ private:
     Row midiRow_;
     juce::Label colourLabel_;
     ColourSwatches colourSwatches_;
+    juce::ToggleButton writeHeadButton_{"Show write head"};
     juce::Label viewLabel_;
     juce::TextButton diagnosticsButton_;
     juce::TextButton fullScreenButton_;

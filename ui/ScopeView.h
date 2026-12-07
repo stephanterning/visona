@@ -29,8 +29,8 @@ namespace visona
     green and highs blue, with each band shifted back by its filter delay (D-092). The shape
     never depends on the colouring (D-056).
 
-    - The write head is a thin accent line followed by a small erase gap. The previous pass ahead
-      of it is drawn like the new one (D-068).
+    - The optional write head is a thin accent line followed by a small erase gap. The previous
+      pass is drawn like the new one (D-068).
     - Faint lines mark the centre and consecutive 3 dB levels after display gain.
       References continue down to the available pixel resolution. Display overshoot is cut at the
       lane edge with a neutral marker.
@@ -90,6 +90,8 @@ public:
     /** The colour of the STD and PRECISE modes (D-093). */
     void setWaveformColour(juce::Colour colour);
 
+    void setWriteHeadVisible(bool visible);
+
     /** Holds what is on screen, or follows the snapshots again (D-110). */
     void setPaused(bool paused);
 
@@ -116,9 +118,8 @@ public:
         return zoom_;
     }
 
-    /** Where the head is, as a fraction of the window, or a negative number before the first
-        pass. */
-    [[nodiscard]] double headPosition() const noexcept;
+    /** The visible head's position as a fraction of the window, or a negative number if hidden. */
+    [[nodiscard]] double visibleHeadPosition() const noexcept;
 
     /** Called when the transport state, the sweep's mode or the window changes. */
     std::function<void()> onTransportChange;
@@ -249,6 +250,7 @@ private:
     int gainDb_ = 0;
     WaveformMode mode_ = WaveformMode::precise;
     juce::PixelARGB waveformColour_;
+    bool writeHeadVisible_ = false;
     bool paused_ = false;
 
     // Tiles are in physical pixels, scale_ per logical pixel.
