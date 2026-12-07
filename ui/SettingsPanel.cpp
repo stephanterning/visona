@@ -89,8 +89,9 @@ SettingsPanel::SettingsPanel(AudioSettings& settings)
     };
     brightnessPlus_.onClick = [this]
     {
-        brightnessSlider_.setValue(brightnessSlider_.getValue() + brightnessStep,
-                                   juce::sendNotificationSync);
+        const auto current = juce::roundToInt(brightnessSlider_.getValue());
+        const auto next = current == minimumBrightness ? brightnessStep : current + brightnessStep;
+        brightnessSlider_.setValue(next, juce::sendNotificationSync);
     };
     rows_.addChildComponent(brightnessLabel_);
     rows_.addChildComponent(brightnessSlider_);

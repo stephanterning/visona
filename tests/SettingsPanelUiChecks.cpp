@@ -115,6 +115,10 @@ void runSettingsPanelUiChecks()
           "Brightness could be set too low");
     panel.setDisplayBrightness(1);
     check(!minus.isEnabled(), "Brightness minus stayed enabled at the minimum");
+    plus.onClick();
+    check(requested == 10, "Brightness plus at one percent did not go to ten percent");
+    plus.onClick();
+    check(requested == 20, "Brightness plus did not resume ten percentage point steps");
     panel.setDisplayBrightnessUpdating();
     check(!slider.isEnabled() && !plus.isEnabled(), "Brightness controls queued a pending write");
     panel.setDisplayBrightness(std::nullopt);
